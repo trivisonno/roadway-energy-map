@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cleveland Traffic Simulation - Roadway Energy Map</title>
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background-color: #1a1a1a;
+            color: white;
+        }
+        
+        #mapContainer {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+        }
+        
+        #map {
+            width: 100%;
+            height: 100%;
+        }
+        
+        .controls {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px;
+            border-radius: 8px;
+            z-index: 1000;
+            min-width: 200px;
+        }
+        
+        .control-group {
+            margin-bottom: 10px;
+        }
+        
+        .control-group label {
+            display: block;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+        
+        .control-group button {
+            background: #0066cc;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+        
+        .control-group button:hover {
+            background: #0052a3;
+        }
+        
+        .control-group button.active {
+            background: #ff6600;
+        }
+        
+        .control-group input[type="text"] {
+            background: #333;
+            color: white;
+            border: 1px solid #555;
+            padding: 8px 12px;
+            border-radius: 4px;
+            width: 80px;
+        }
+        
+        .control-group input[type="text"]:focus {
+            outline: none;
+            border-color: #0066cc;
+        }
+        
+        .control-group select {
+            background: #333;
+            color: white;
+            border: 1px solid #555;
+            padding: 4px 8px;
+            border-radius: 4px;
+            width: 120px;
+            font-size: 11px;
+        }
+        
+        .control-group select:focus {
+            outline: none;
+            border-color: #0066cc;
+        }
+        
+        .control-group select option {
+            background: #333;
+            color: white;
+            padding: 2px;
+        }
+        
+        .control-group select option:checked {
+            background: #0066cc;
+        }
+        
+        .stats {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px;
+            border-radius: 8px;
+            z-index: 1000;
+            font-size: 12px;
+        }
+        
+        .speed-indicator {
+            color: #00ff00;
+            font-weight: bold;
+        }
+        
+        .loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.9);
+            padding: 20px;
+            border-radius: 8px;
+            z-index: 2000;
+        }
+    </style>
+</head>
+<body>
+    <div id="mapContainer">
+        <div id="map"></div>
+        
+        <div class="controls">
+            <div class="control-group">
+                <label>Simulation Controls:</label>
+                <button id="startBtn">Start</button>
+                <button id="pauseBtn">Pause</button>
+                <button id="resetBtn">Reset</button>
+            </div>
+            
+            <div class="control-group">
+                <label>Time Multiplier:</label>
+                <input type="text" id="timeMultiplierInput" value="10.0" placeholder="10.0">
+            </div>
+            
+            <div class="control-group">
+                <label>Allowed Road Types:</label>
+                <select id="roadTypeSelect" multiple size="4">
+                    <option value="highway" selected>Highway</option>
+                    <option value="primary" selected>Primary</option>
+                    <option value="secondary" selected>Secondary</option>
+                    <option value="tertiary" selected>Tertiary</option>
+                    <option value="residential" selected>Residential</option>
+                </select>
+            </div>
+            
+            <div class="control-group">
+                <label>Add Agent:</label>
+                <button id="addAgentBtn">New Vehicle</button>
+            </div>
+            
+            <div class="control-group">
+                <label>Data Source:</label>
+                <button id="refreshDataBtn">Refresh from OSM</button>
+            </div>
+        </div>
+        
+        <div class="stats">
+            <div>Active Agents: <span id="agentCount">0</span></div>
+            <div>Current Speed: <span id="currentSpeed" class="speed-indicator">0 mph</span></div>
+            <div>Speed Limit: <span id="speedLimit" class="speed-indicator">-- mph</span></div>
+            <div>Distance Traveled: <span id="distance">0.0 miles</span></div>
+            <div>Real Time: <span id="realTime">00:00</span></div>
+            <div>Simulated Time: <span id="simTime">00:00</span></div>
+        </div>
+        
+        <div id="loading" class="loading" style="display: none;">
+            <div>Loading Cleveland road network from OpenStreetMap...</div>
+            <div style="font-size: 10px; margin-top: 10px; color: #ccc;">
+                This may take 30-60 seconds depending on network speed
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <script src="simulation.js"></script>
+</body>
+</html>
